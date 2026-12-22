@@ -31,6 +31,8 @@
 
 ---
 
+> **Migration note (apcore-kit 0.3 / TipTap 3):** The readiness document below records the original v0.1 design against the historical `apcore-mcp-typescript` package. The current implementation uses the unified SDK: Core contracts and browser runtime constants come from the browser-safe `apcore-kit/core` (paired with `apcore-js` 0.35), MCP types/server functions come from `apcore-kit/mcp` and `apcore-kit/mcp/openai`, and `AuditLogger`/`AuditEntry` types come from `apcore-kit/config` (type-only). `TiptapRegistry`, `TiptapExecutor`, and `AclGuard` remain the package's custom local executor/ACL layer (not Core's governed `Executor`/`Authorizer`); browser entry points never import Node-only subpaths. TipTap 3 (`@tiptap/core` 3.x) is supported, including the options-object `setContent` signature.
+>
 > **Note (v0.2.1):** Since this document was written, the `TiptapAPCore` class has been introduced as the primary entry point (Facade pattern). It encapsulates registry, executor, and ACL into a single instance with convenience methods (`call`, `list`, `getDefinition`, `setAcl`, `refresh`). The `withApcore()` factory function is retained for backward compatibility and delegates to `TiptapAPCore` internally. All architectural decisions described below remain valid.
 
 ---

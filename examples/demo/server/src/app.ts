@@ -51,7 +51,7 @@ app.get("/api/health", (_req, res) => {
 });
 
 // MCP routes — handler is set lazily via initMcp() to avoid importing
-// apcore-mcp server modules at module evaluation time (breaks tests).
+// apcore-kit/mcp server modules at module evaluation time (breaks tests).
 let mcpHandler: ((req: IncomingMessage, res: ServerResponse) => Promise<void>) | null = null;
 let mcpStatusFn: (() => { initialized: boolean; toolCount: number }) | null = null;
 

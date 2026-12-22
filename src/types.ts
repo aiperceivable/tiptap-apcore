@@ -2,7 +2,9 @@
  * Type definitions for tiptap-apcore.
  *
  * Core APCore types (Registry, Executor, ModuleDescriptor, ModuleAnnotations, JsonSchema)
- * are re-exported from the apcore-mcp package.
+ * are re-exported from the apcore-kit MCP surface types. These are type-only
+ * imports and are erased from the browser bundle; runtime browser code imports
+ * only browser-safe apcore-kit subpaths (apcore-kit/core).
  */
 
 export type {
@@ -11,13 +13,13 @@ export type {
   ModuleDescriptor,
   ModuleAnnotations,
   JsonSchema,
-} from "apcore-mcp";
+} from "apcore-kit/mcp";
 
-import type { ModuleAnnotations, JsonSchema } from "apcore-mcp";
-import type { AuditLogger } from "apcore-js";
+import type { ModuleAnnotations, JsonSchema } from "apcore-kit/mcp";
+import type { AuditLogger } from "apcore-kit/config";
 
-/** Structured ACL audit logger, re-exported from apcore-js. */
-export type { AuditLogger, AuditEntry } from "apcore-js";
+/** Structured ACL audit logger, re-exported from apcore-kit/config. */
+export type { AuditLogger, AuditEntry } from "apcore-kit/config";
 
 /** Minimal logger interface for diagnostic output */
 export interface Logger {
@@ -100,7 +102,7 @@ export interface ApcoreOptions {
   sanitizeHtml?: (html: string) => string;
   /**
    * Structured audit logging for ACL decisions. Pass `true` to record every
-   * allow/deny decision in an in-memory apcore-js audit log (queryable via
+   * allow/deny decision in an in-memory APCore audit log (queryable via
    * {@link TiptapAPCore.getAuditLog}), or supply your own {@link AuditLogger}.
    * Defaults to disabled.
    */
@@ -110,9 +112,9 @@ export interface ApcoreOptions {
 /** Return value of withApcore() */
 export interface ApcoreResult {
   /** APCore Registry containing all discovered module descriptors */
-  registry: import("apcore-mcp").Registry;
+  registry: import("apcore-kit/mcp").Registry;
   /** APCore Executor that routes calls to editor commands */
-  executor: import("apcore-mcp").Executor;
+  executor: import("apcore-kit/mcp").Executor;
 }
 
 /** Information about commands discovered from a TipTap extension */

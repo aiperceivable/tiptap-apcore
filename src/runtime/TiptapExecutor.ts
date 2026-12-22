@@ -1,5 +1,5 @@
 import type { Executor, EditorLike, ChainLike } from "../types.js";
-import type { PreflightResult, PreflightCheckResult, Change } from "apcore-js";
+import type { PreflightResult, PreflightCheckResult, Change } from "apcore-kit/core";
 import type { TiptapRegistry } from "./TiptapRegistry.js";
 import { AclGuard } from "../security/AclGuard.js";
 import { TiptapModuleError, ErrorCodes } from "../errors/index.js";
@@ -117,7 +117,7 @@ export class TiptapExecutor implements Executor {
    * Validate inputs and predict effects WITHOUT executing the command.
    *
    * Implements the apcore Executor `validate()` contract (PROTOCOL_SPEC §5.6).
-   * When this executor is passed to `serve()`, apcore-mcp exposes the
+   * When this executor is passed to `serve()`, apcore-kit/mcp exposes the
    * `__apcore_module_preview` meta-tool and gates high-risk calls behind its
    * elicitation-based approval flow — both driven entirely by this method.
    *
@@ -181,7 +181,7 @@ export class TiptapExecutor implements Executor {
   }
 
   /**
-   * Preflight — apcore-js API-parity alias for {@link validate}. Validates the
+   * Preflight — Core API-parity alias for {@link validate}. Validates the
    * call without side effects and returns the same PreflightResult.
    */
   async preflight(
@@ -567,7 +567,12 @@ export class TiptapExecutor implements Executor {
         if (typeof value === "string" && this.sanitizeHtml) {
           value = this.sanitizeHtml(value);
         }
-        return [value, inputs.emitUpdate ?? true, inputs.parseOptions ?? {}];
+        // Tiptap 3 takes a single options object instead of positional
+        // (emitUpdate, parseOptions) arguments.
+        return [value, {
+          emitUpdate: inputs.emitUpdate ?? true,
+          parseOptions: inputs.parseOptions ?? {},
+        }];
       }
       case "deleteRange":
         return [{ from: inputs.from, to: inputs.to }];

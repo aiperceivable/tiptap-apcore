@@ -597,7 +597,7 @@ describe("TiptapExecutor", () => {
       expect(sanitize).toHaveBeenCalledWith("<p>New</p><script>");
       expect(chainCalls).toContainEqual({
         method: "setContent",
-        args: ["<p>New</p>", true, {}],
+        args: ["<p>New</p>", { emitUpdate: true, parseOptions: {} }],
       });
     });
 
@@ -1133,7 +1133,7 @@ describe("TiptapExecutor", () => {
       });
       expect(chainCalls).toContainEqual({
         method: "setContent",
-        args: ["<p>New</p>", false, {}],
+        args: ["<p>New</p>", { emitUpdate: false, parseOptions: {} }],
       });
     });
 
@@ -1475,7 +1475,7 @@ describe("TiptapExecutor", () => {
       await executor.call("tiptap.destructive.setContent", { value: "<p>Hi</p>" });
       expect(chainCalls).toContainEqual({
         method: "setContent",
-        args: ["<p>Hi</p>", true, {}],
+        args: ["<p>Hi</p>", { emitUpdate: true, parseOptions: {} }],
       });
     });
   });

@@ -73,7 +73,7 @@ export class TiptapRegistry implements Registry {
   /** Clears any internal caches (no-op for now, reserved for future use). */
   clearCache(): void {
     // TiptapRegistry has no caches currently; method provided for API parity
-    // with apcore-js Registry.
+    // with the Core Registry.
   }
 
   on(event: string, callback: (...args: unknown[]) => void): () => void {

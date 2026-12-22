@@ -1,6 +1,6 @@
 {
   "name": "tiptap-apcore",
-  "version": "0.6.3",
+  "version": "0.7.0",
   "description": "TipTap editor APCore modules - let AI safely control your TipTap editor",
   "type": "module",
   "main": "./dist/index.js",
@@ -28,24 +28,40 @@
     "prepublishOnly": "npm run build"
   },
   "peerDependencies": {
-    "@tiptap/core": "^2.0.0",
-    "apcore-js": ">=0.33.0",
-    "apcore-mcp": ">=0.23.7"
+    "@tiptap/core": "^3.0.0",
+    "apcore-js": "^0.35.0",
+    "apcore-kit": "^0.3.0",
+    "@modelcontextprotocol/node": "2.1.2",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@modelcontextprotocol/server": "2.4.0",
+    "ajv": "^8.17.1",
+    "express": "^5.1.0",
+    "js-yaml": "^4.3.2",
+    "jsonwebtoken": "^9.0.3",
+    "mcp-embedded-ui": ">=0.5.2"
   },
   "devDependencies": {
-    "@tiptap/core": "^2.27.3",
-    "@tiptap/pm": "^2.27.3",
-    "@tiptap/starter-kit": "^2.27.3",
-    "@vitest/coverage-v8": "^5.1.0",
-    "apcore-js": ">=0.33.0",
-    "apcore-mcp": ">=0.23.7",
-    "apdev-js": ">=0.2.2",
-    "jsdom": "^25.0.0",
-    "typescript": "^5.5.0",
-    "vitest": "^5.1.0"
+    "@modelcontextprotocol/node": "2.1.2",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@modelcontextprotocol/server": "2.4.0",
+    "@tiptap/core": "^3.35.3",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
+    "@vitest/coverage-v8": "^5.1.2",
+    "ajv": "^8.17.1",
+    "apcore-js": "^0.35.0",
+    "apcore-kit": "^0.3.0",
+    "apdev-js": "^0.2.8",
+    "express": "^5.1.0",
+    "js-yaml": "^4.3.2",
+    "jsdom": "^31.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mcp-embedded-ui": "^0.5.2",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=20.10.0"
   },
   "license": "Apache-2.0",
   "apdev": {
@@ -59,13 +75,13 @@
   "keywords": [
     "tiptap",
     "apcore",
-    "apcore-mcp",
     "mcp",
     "ai",
     "editor",
     "model-context-protocol",
     "rich-text",
-    "prosemirror"
+    "prosemirror",
+    "apcore-kit"
   ],
   "author": "aiperceivable",
   "homepage": "https://aiperceivable.com",
@@ -75,5 +91,31 @@
   },
   "bugs": {
     "url": "https://github.com/aiperceivable/tiptap-apcore/issues"
+  },
+  "peerDependenciesMeta": {
+    "@modelcontextprotocol/node": {
+      "optional": true
+    },
+    "@modelcontextprotocol/sdk": {
+      "optional": true
+    },
+    "@modelcontextprotocol/server": {
+      "optional": true
+    },
+    "ajv": {
+      "optional": true
+    },
+    "express": {
+      "optional": true
+    },
+    "js-yaml": {
+      "optional": true
+    },
+    "jsonwebtoken": {
+      "optional": true
+    },
+    "mcp-embedded-ui": {
+      "optional": true
+    }
   }
 }

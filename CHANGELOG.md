@@ -6,6 +6,52 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [0.7.0] - 2026-12-21
+
+### Changed
+
+- **Migrated to the unified APCore SDK** (`apcore-js` 0.35.0 + `apcore-kit` 0.3.0).
+  The retired split packages (`apcore-toolkit`, `apcore-mcp`, `apcore-cli`,
+  `apcore-a2a`) are no longer referenced.
+  - Core contracts and runtime constants (`PreflightResult`, `PreflightCheckResult`,
+    `PreviewResult`, `Change`, `REGISTRY_EVENTS`, `MODULE_ID_PATTERN`) now import
+    from the browser-safe `apcore-kit/core` subpath.
+  - MCP types and server functions import from `apcore-kit/mcp`; the OpenAI
+    converter (`toOpenaiTools`) imports from the independently gated
+    `apcore-kit/mcp/openai` subpath.
+  - `AuditLogger` and `AuditEntry` types now come from `apcore-kit/config`
+    (type-only; erased from the browser bundle).
+  - Peer dependencies are now `apcore-js` `^0.35.0`, `apcore-kit` `^0.3.0`, and
+    `@tiptap/core` `^3.0.0`. The optional `apcore-kit/mcp` peers
+    (`@modelcontextprotocol/sdk`, `@modelcontextprotocol/node`,
+    `@modelcontextprotocol/server`, `mcp-embedded-ui`, `ajv`, `express`, `js-yaml`,
+    `jsonwebtoken`) are declared as optional peer dependencies and installed for
+    development.
+- **TipTap 3 upgrade.** Development dependencies moved to `@tiptap/core`,
+  `@tiptap/pm`, and `@tiptap/starter-kit` 3.35.3. `TiptapExecutor` now calls
+  `setContent(value, { emitUpdate, parseOptions })`, matching TipTap 3's
+  options-object signature (previously positional arguments).
+- **Toolchain uplift.** `jsdom` 31.3.0, `vitest` / `@vitest/coverage-v8` 5.1.2,
+  `typescript` 5.9.3 (latest 5.x compatible with the `apcore-kit` and `apdev-js`
+  peer ranges), and `apdev-js` 0.2.8. Node.js floor is `>=20.10.0`; CI uses
+  Node 24.
+- Updated README, Getting Started guide, and architecture notes for `apcore-kit`
+  imports and the apcore-kit 0.3 network/async-serve governance requirement.
+
+### Notes
+
+- The package keeps its custom `TiptapRegistry` / `TiptapExecutor` / `AclGuard`
+  tag-and-role governance layer and its structural `Registry` / `Executor` /
+  `validate()` contracts. It does not use Core's governed 11-step pipeline or
+  `ACLAuthorizer`/`AuditSink`; `TiptapAPCore.setAcl()` remains a package-local
+  runtime ACL update (not the retired Core `setAcl`). Stdio `serve()` and
+  in-process `resolveExecutor()` accept the custom executor, while network
+  `serve()` transports and `asyncServe()` in apcore-kit 0.3 require a governed
+  Core registry or `BoundEntry` with mandatory authentication.
+- `mcp-embedded-ui` patch updated from 0.5.1 to 0.5.2; the browser entry point
+  remains `sideEffects: false` and imports only `apcore-kit/core` at runtime.
+
+
 ## [0.6.3] - 2026-11-20
 
 ### Changed

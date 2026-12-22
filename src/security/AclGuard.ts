@@ -44,7 +44,7 @@ export class AclGuard {
   /**
    * Append an ACL decision to the structured audit log, when configured.
    *
-   * Emits an apcore-js `AuditEntry` (cross-ecosystem wire shape) with the
+   * Emits an apcore-kit/config `AuditEntry` (cross-ecosystem wire shape) with the
    * TipTap module ID as the `targetId`. Fields that have no meaning in the
    * editor domain (caller identity, named rules, trace/call-depth) are left
    * empty/null per the entry contract.

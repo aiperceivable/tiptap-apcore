@@ -13,7 +13,7 @@ import { TiptapAPCore } from "./runtime/TiptapAPCore.js";
  *
  * @param editor - A TipTap Editor instance (must not be destroyed)
  * @param options - Configuration options (ACL, prefix, includeUnsafe)
- * @returns { registry, executor } pair compatible with apcore-mcp SDK
+ * @returns { registry, executor } pair compatible with the apcore-kit MCP SDK
  */
 export function withApcore(
   editor: EditorLike,

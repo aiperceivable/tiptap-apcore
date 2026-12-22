@@ -5,7 +5,7 @@
 **tiptap-apcore** wraps every TipTap editor command as a schema-driven [APCore](https://github.com/aiperceivable) module — complete with JSON Schema validation, safety annotations, and fine-grained access control. Any MCP-compatible AI agent can then discover and invoke these modules to read, format, insert, or restructure rich-text content.
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
-[![TipTap](https://img.shields.io/badge/TipTap-v2-green.svg)](https://tiptap.dev)
+[![TipTap](https://img.shields.io/badge/TipTap-v3-green.svg)](https://tiptap.dev)
 
 ## Features
 
@@ -15,7 +15,7 @@
 - **OpenAI Function Calling** — `toOpenaiTools(executor)` exports tool definitions for GPT
 - **Role-based ACL** — `readonly`, `editor`, `admin` roles with tag-level and module-level overrides
 - **Safety annotations** — every command tagged `readonly`, `destructive`, `idempotent`, `requiresApproval`, `openWorld`, `streaming`
-- **Preview & approval** — `apcore.validate()` predicts a command's effects *before* running it; over MCP this drives the `__apcore_module_preview` meta-tool and gates high-risk commands behind human approval automatically
+- **Preview & approval** — `apcore.validate()` predicts a command's effects *before* running it; over MCP (`apcore-kit/mcp`) this drives the `__apcore_module_preview` meta-tool and gates high-risk commands behind human approval automatically
 - **Audit logging** — opt-in structured `allow` / `deny` audit trail (`audit: true` → `apcore.getAuditLog()`, or supply your own logger)
 - **Strict JSON Schemas** — `inputSchema` + `outputSchema` with `additionalProperties: false` for all known commands
 - **Dynamic re-discovery** — call `apcore.refresh()` or `registry.discover()` to pick up extensions added at runtime
@@ -25,10 +25,24 @@
 ## Installation
 
 ```bash
-npm install tiptap-apcore apcore-js apcore-mcp @tiptap/core
+npm install tiptap-apcore apcore-js apcore-kit @tiptap/core
 ```
 
-`apcore-js`, `apcore-mcp`, and `@tiptap/core` are peer dependencies.
+`apcore-js` (>= 0.35, < 0.36), `apcore-kit` (>= 0.3, < 0.4), and `@tiptap/core` (^3)
+are peer dependencies and must be installed alongside `tiptap-apcore`.
+
+If you use the `tiptap-apcore/server` entry point (MCP / OpenAI tools), also install
+the optional `apcore-kit/mcp` peers you use:
+
+```bash
+npm install @modelcontextprotocol/sdk @modelcontextprotocol/node @modelcontextprotocol/server \
+  mcp-embedded-ui ajv express js-yaml jsonwebtoken
+```
+
+The browser entry point imports only the browser-safe `apcore-kit/core` subpath
+(and type-only imports from `apcore-kit/mcp` / `apcore-kit/config`, which are
+erased at build time) and keeps `sideEffects: false` for clean tree-shaking.
+See [Browser safety & custom governance](#browser-safety--custom-governance).
 
 ## Quick Start
 
@@ -190,7 +204,7 @@ commands (`clearContent`, `setContent`, `deleteSelection`, `deleteRange`,
 ### Automatic MCP preview & approval
 
 This is powered by the apcore `Executor.validate()` contract. When you pass the
-executor to `serve()`, **apcore-mcp exposes the `__apcore_module_preview`
+executor to `serve()`, **`apcore-kit/mcp` exposes the `__apcore_module_preview`
 meta-tool and gates commands whose `requiresApproval` annotation is `true`
 behind its elicitation-based approval flow** — no extra wiring required. All six
 `destructive` commands are annotated `requiresApproval: true` out of the box.
@@ -219,18 +233,19 @@ apcore.getAuditLog();
 //     decision: "deny", roles: ["editor"], reason: "Role 'editor' does not permit ...", ... },
 // ]
 
-// Or route entries to your own sink (apcore-js AuditLogger)
+// Or route entries to your own sink (apcore-kit/config AuditLogger)
 new TiptapAPCore(editor, {
   audit: (entry) => myLogger.info("acl", entry),
 });
 ```
 
-Entries follow the apcore-js `AuditEntry` wire shape (the TipTap module ID is the
-`targetId`), so they interoperate with the rest of the apcore ecosystem.
+Entries follow the `apcore-kit/config` `AuditEntry` wire shape (the TipTap module
+ID is the `targetId`), so they interoperate with the rest of the apcore ecosystem.
 
 ## MCP Server
 
-Server functions must be imported from the `tiptap-apcore/server` subpath (Node.js only).
+Server functions are re-exported from the `tiptap-apcore/server` subpath (Node.js
+only) from `apcore-kit/mcp` and `apcore-kit/mcp/openai`.
 
 ```typescript
 import { TiptapAPCore } from "tiptap-apcore";
@@ -240,21 +255,23 @@ const apcore = new TiptapAPCore(editor);
 
 // stdio (default)
 await serve(apcore.executor);
-
-// HTTP streaming
-await serve(apcore.executor, {
-  transport: "streamable-http",
-  host: "127.0.0.1",
-  port: 8000,
-});
-
-// Server-Sent Events
-await serve(apcore.executor, { transport: "sse", port: 3000 });
 ```
 
-### Embedding in Express / Koa / Fastify (`asyncServe`)
+> **apcore-kit 0.3 governance requirement:** `serve()` over `streamable-http` /
+> `sse` and `asyncServe()` now require mandatory authentication and a governed
+> Core registry or `BoundEntry` (with an `Authorizer` and `AuditSink`), and
+> reject a supplied plain executor for network transports. tiptap-apcore's
+> `TiptapExecutor`/`AclGuard` is a custom local governance layer, so it is
+> supported with stdio `serve()` and in-process `resolveExecutor()`. For network
+> serving, expose a governed Core backend (or wrap the editor commands in your
+> host's governed Core assembly). See the apcore-kit MCP documentation for the
+> `governance` / `authenticator` options.
 
-`asyncServe` returns a Node.js HTTP request handler that you can mount in any existing server — no separate process needed.
+`asyncServe`, `resolveRegistry`, `resolveExecutor`, and `toOpenaiTools` remain
+exported from `tiptap-apcore/server` with the same names, backed by
+`apcore-kit/mcp` and `apcore-kit/mcp/openai`. For `asyncServe`, supply the
+governance and authenticator options required by apcore-kit 0.3 (and a governed
+Core registry/`BoundEntry` backend):
 
 ```typescript
 import express from "express";
@@ -264,36 +281,23 @@ import { asyncServe } from "tiptap-apcore/server";
 const app = express();
 const apcore = new TiptapAPCore(editor, { acl: { role: "admin" } });
 
-// Create the MCP handler with the built-in Tool Explorer UI
-const { handler, close } = await asyncServe(apcore.executor, {
-  endpoint: "/mcp",           // MCP protocol endpoint
-  explorer: true,             // Enable /explorer UI for interactive testing
+const { handler, close } = await asyncServe(/* governed Core registry or BoundEntry */, {
+  governance: { /* authorizer, auditSink */ },
+  authenticator: { /* host Authenticator */ },
+  requireAuth: true,
+  endpoint: "/mcp",
+  explorer: true,
   explorerPrefix: "/explorer",
-  allowExecute: true,         // Allow tool execution from the explorer
+  allowExecute: true,
   name: "my-editor-mcp",
 });
 
-// Mount alongside your existing routes
 app.all("/mcp", (req, res) => handler(req, res));
 app.all("/explorer", (req, res) => handler(req, res));
 app.all("/explorer/*", (req, res) => handler(req, res));
 
 app.listen(8000);
-
-// On shutdown:
 await close();
-```
-
-MCP clients (Claude Desktop, Cursor, etc.) can then connect to your server:
-
-```json
-{
-  "mcpServers": {
-    "my-editor": {
-      "url": "http://localhost:8000/mcp"
-    }
-  }
-}
 ```
 
 ## OpenAI Function Calling
@@ -361,12 +365,14 @@ const apcore = new TiptapAPCore(editor, options?);
 | `includeUnsafe` | `boolean` | `false` | Include commands not in the built-in catalog |
 | `logger` | `Logger` | `undefined` | Logger for diagnostic output |
 | `sanitizeHtml` | `(html: string) => string` | `undefined` | HTML sanitizer for insertContent/setContent |
+| `audit` | `boolean \| AuditLogger` | `false` | Record ACL decisions in memory (`true`) or via a custom `apcore-kit/config` `AuditLogger` |
 
 | Method / Property | Description |
 |-------------------|-------------|
 | `registry` | The APCore Registry (read-only) |
 | `executor` | The APCore Executor (read-only) |
 | `call(moduleId, inputs)` | Execute a command (async) |
+| `validate(moduleId, inputs)` / `preflight(moduleId, inputs)` | Validate inputs and predict changes without executing |
 | `list(options?)` | List module IDs, optionally filtered by `tags` and/or `prefix` |
 | `getDefinition(moduleId)` | Get full `ModuleDescriptor` or `null` |
 | `setAcl(acl)` | Update ACL configuration at runtime (validates role) |
@@ -451,10 +457,10 @@ try {
 ## Architecture
 
 ```
-┌──────────────────┐     ┌──────────────────┐     ┌──────────────┐
-│  TipTap Editor   │────▶│  tiptap-apcore   │────▶│  apcore-mcp  │
-│  (@tiptap/core)  │     │  (this package)  │     │  (protocol)  │
-└──────────────────┘     └──────────────────┘     └──────────────┘
+┌──────────────────┐     ┌──────────────────┐     ┌──────────────────┐
+│  TipTap Editor   │────▶│  tiptap-apcore   │────▶│  apcore-kit/mcp  │
+│  (@tiptap/core)  │     │  (this package)  │     │  (protocol)      │
+└──────────────────┘     └──────────────────┘     └──────────────────┘
                           Registry + Executor       MCP / OpenAI
 ```
 
@@ -464,10 +470,25 @@ try {
 - Command execution (`TiptapExecutor`)
 - Access control (`AclGuard`)
 
-**apcore-mcp provides:**
-- `serve(executor)` — Launch an MCP server (stdio / HTTP / SSE)
-- `toOpenaiTools(executor)` — Export OpenAI Function Calling tool definitions
+**apcore-kit/mcp provides:**
+- `serve(registryOrExecutor)` — Launch an MCP server (stdio / HTTP / SSE)
+- `toOpenaiTools(executor)` — Export OpenAI Function Calling tool definitions (`apcore-kit/mcp/openai`)
 - Types and constants for the APCore protocol
+
+### Browser safety & custom governance
+
+- **Browser-safe entry point:** the root `tiptap-apcore` entry point imports only
+  `apcore-kit/core` (the browser-safe Core mirror) at runtime. MCP and Config
+  imports are type-only and erased from the emitted JavaScript. Server-only code
+  lives exclusively in `tiptap-apcore/server` (`apcore-kit/mcp` and
+  `apcore-kit/mcp/openai`).
+- **Custom executor/ACL semantics:** `TiptapRegistry`, `TiptapExecutor`, and
+  `AclGuard` are tiptap-apcore's own local tag/role governance layer. They
+  implement the structural `Registry`/`Executor`/`validate()` contracts consumed
+  by `apcore-kit/mcp` and a `PreflightResult` preview contract, but they do not
+  run Core's governed 11-step pipeline or use Core's `Authorizer`/`AuditSink`.
+  `TiptapAPCore.setAcl()` is a package-local runtime ACL update preserved for
+  API compatibility (it is not the retired Core `setAcl`).
 
 ## AI Capabilities
 
@@ -551,10 +572,10 @@ The MCP endpoint is available at `http://localhost:8000/mcp` — connect any MCP
 ## Development
 
 ```bash
-npm install       # Install dependencies
-npm test          # Run tests
-npm run typecheck # Type check
-npm run build     # Build
+pnpm install       # Install dependencies
+pnpm test          # Run tests
+pnpm typecheck     # Type check
+pnpm build         # Build
 ```
 
 ## License

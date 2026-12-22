@@ -30,6 +30,9 @@ axum).
    permitted for the active role is rejected with an `ACL_DENIED` error before
    the editor command runs.
 
+> This demo exercises tiptap-apcore's custom tag/role `AclGuard` and local
+> `TiptapExecutor` (not Core's `Authorizer`/`ACLAuthorizer` governed pipeline).
+
 ## Run it
 
 ```bash

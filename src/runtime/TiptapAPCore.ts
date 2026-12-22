@@ -6,7 +6,7 @@ import type {
   AuditLogger,
   AuditEntry,
 } from "../types.js";
-import type { PreflightResult } from "apcore-js";
+import type { PreflightResult } from "apcore-kit/core";
 import { ExtensionScanner } from "../discovery/index.js";
 import { ModuleBuilder } from "../builder/index.js";
 import { TiptapRegistry } from "./TiptapRegistry.js";
@@ -125,7 +125,7 @@ export class TiptapAPCore {
   }
 
   /**
-   * Resolve the `audit` option into an apcore-js {@link AuditLogger} callback.
+   * Resolve the `audit` option into an apcore-kit/config {@link AuditLogger} callback.
    *
    * - `true` → a built-in in-memory collector (entries readable via
    *   {@link getAuditLog}).
@@ -163,7 +163,7 @@ export class TiptapAPCore {
    *
    * Delegates to the executor's apcore `validate()` contract, returning a
    * PreflightResult with validity, approval requirement, and predicted changes.
-   * This is what powers the apcore-mcp preview meta-tool and approval flow.
+   * This is what powers the apcore-kit/mcp preview meta-tool and approval flow.
    *
    * @param moduleId - The module ID (e.g., 'tiptap.destructive.clearContent')
    * @param inputs - Input arguments for the command
@@ -176,7 +176,7 @@ export class TiptapAPCore {
   }
 
   /**
-   * Preflight — alias for {@link validate}, mirroring the apcore-js Executor API.
+   * Preflight — alias for {@link validate}, mirroring the Core Executor API.
    */
   async preflight(
     moduleId: string,

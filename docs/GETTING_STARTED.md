@@ -6,13 +6,22 @@ This guide walks you through integrating `tiptap-apcore` into your application t
 
 ```bash
 # Using npm
-npm install tiptap-apcore apcore-js apcore-mcp @tiptap/core @tiptap/starter-kit
+npm install tiptap-apcore apcore-js apcore-kit @tiptap/core @tiptap/starter-kit
 
 # Using pnpm
-pnpm add tiptap-apcore apcore-js apcore-mcp @tiptap/core @tiptap/starter-kit
+pnpm add tiptap-apcore apcore-js apcore-kit @tiptap/core @tiptap/starter-kit
 ```
 
-> `apcore-js`, `apcore-mcp`, and `@tiptap/core` are peer dependencies and must be installed alongside `tiptap-apcore`.
+> `apcore-js` (>= 0.35, < 0.36), `apcore-kit` (>= 0.3, < 0.4), and `@tiptap/core` (^3)
+> are peer dependencies and must be installed alongside `tiptap-apcore`.
+>
+> If you use `tiptap-apcore/server`, also install the `apcore-kit/mcp` optional
+> peers you use: `@modelcontextprotocol/sdk`, `@modelcontextprotocol/node`,
+> `@modelcontextprotocol/server`, `mcp-embedded-ui`, `ajv`, `express`, `js-yaml`,
+> and `jsonwebtoken`.
+>
+> The `tiptap-apcore` browser entry point imports only the browser-safe
+> `apcore-kit/core` subpath. Tiptap 3 is supported (`@tiptap/core` ^3.0.0).
 
 ## Basic Integration (React)
 
@@ -156,17 +165,15 @@ const apcore = new TiptapAPCore(editor);
 
 // stdio (default — for MCP clients like Claude Desktop)
 await serve(apcore.executor);
-
-// HTTP streaming
-await serve(apcore.executor, {
-  transport: 'streamable-http',
-  host: '127.0.0.1',
-  port: 8000,
-});
-
-// Server-Sent Events
-await serve(apcore.executor, { transport: 'sse', port: 3000 });
 ```
+
+> **apcore-kit 0.3 governance requirement:** HTTP/SSE `serve()` transports and
+> `asyncServe()` require mandatory authentication and a governed Core registry
+> or `BoundEntry` (authorizer + audit sink), and reject a supplied plain
+> executor for network transports. The local `TiptapExecutor`/`AclGuard` is a
+> custom governance layer and is supported with stdio `serve()` and in-process
+> `resolveExecutor()`. For network serving, expose a governed Core backend (see
+> the apcore-kit MCP documentation for `governance` / `authenticator`).
 
 ### OpenAI Function Calling
 
@@ -252,9 +259,10 @@ try {
 | `includeUnsafe` | `boolean` | `false` | Include unknown commands not in the built-in catalog |
 | `logger` | `Logger` | `undefined` | Diagnostic logger (`{ info?, warn, error }`) |
 | `sanitizeHtml` | `(html: string) => string` | `undefined` | HTML sanitizer applied to `insertContent`/`setContent` values |
+| `audit` | `boolean \| AuditLogger` | `false` | Record ACL allow/deny decisions (`true` = in-memory, queryable via `getAuditLog()`, or a custom `apcore-kit/config` `AuditLogger`) |
 
 ## Next Steps
 
 - See the [README](../README.md) for the full command reference and API documentation.
 - Check the [Technical Design](tiptap-apcore/tech-design.md) for architecture details.
-- Explore the [`demo/`](../demo/README.md) folder for a full working React + Express application with AI chat.
+- Explore the [`examples/demo/`](../examples/demo/README.md) folder for a full working React + Express application with AI chat.
